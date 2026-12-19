@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IUH Study & Training Tracker — 25643551</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --purple: #6d28d9;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .header {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #2563eb;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab-btn, .action-btn {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .tab-btn:hover, .action-btn:hover { background: rgba(255,255,255,0.18); }
+    .tab-btn.active:hover { background: var(--primary-hover); }
+    .container {
+      max-width: 1240px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .kpi-value { font-size: 26px; font-weight: 800; display: flex; align-items: baseline; gap: 8px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .kpi-blue { color: var(--primary); }
+    .kpi-green { color: var(--success); }
+    .kpi-orange { color: var(--warning); }
+    .kpi-purple { color: var(--purple); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .card-desc { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f9fafb; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-success:hover { opacity: .92; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    th {
+      text-align: center;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      background: #f9fafb;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    td {
+      padding: 12px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 13.5px;
+    }
+    tr:last-child td { border-bottom: none; }
+    .course-name { font-weight: 700; color: var(--text); }
+    .course-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .score-chip {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-weight: 600;
+      font-size: 12.5px;
+      margin: 2px;
+    }
+    .score-chip.locked { background: #eef2ff; border-color: #c7d2fe; color: #1e3a8a; }
+    .score-chip.th { background: #f5f3ff; border-color: #ddd6fe; color: #4c1d95; }
+    .score-input {
+      width: 68px;
+      padding: 6px 6px;
+      border: 1.5px solid #34d399;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #065f46;
+      background: #ecfdf5;
+    }
+    .score-input:focus { outline: none; border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
+    .grade-badge {
+      display: inline-block;
+      min-width: 38px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+    .g-aplus { background: #dcfce7; color: #166534; }
+    .g-a { background: #dbeafe; color: #1e40af; }
+    .g-bplus { background: #e0f2fe; color: #075985; }
+    .g-b { background: #fef3c7; color: #92400e; }
+    .g-c { background: #fee2e2; color: #991b1b; }
+    .note-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      background: #f8fafc;
+      color: #334155;
+    }
+    .hidden { display: none; }
+    .dr-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border: 1px solid #f1f5f9;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #fafcff;
+    }
+    .dr-pts {
+      background: var(--success-bg);
+      color: var(--success);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .crit-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+    .form-inline {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .form-inline input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    @media (max-width: 720px) {
+      .form-inline { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="logo">Q</div>
+      <div>
+        <h1>IUH Study & Training Tracker</h1>
+        <p>Phạm Hùng Bá Quốc • MSSV: <strong>25643551</strong> • Lớp: <strong>DHKHDL21A</strong> (Khoa CNTT)</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="tab-btn active" id="tabGpa" onclick="switchTab('gpa')">Bảng Điểm & Chiến Lược GPA</button>
+      <button class="tab-btn" id="tabDr" onclick="switchTab('dr')">Nhật Ký Điểm Rèn Luyện</button>
+      <button class="action-btn" onclick="exportJson()">Sao lưu (.json)</button>
+      <button class="action-btn" onclick="document.getElementById('importFile').click()">Khôi phục</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJson(event)" />
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB GPA -->
+    <section id="sectionGpa">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Học kỳ hiện tại: HK1 (2026 – 2027) • 19 Tín chỉ</h2>
+            <p class="card-desc">Các cột đã khóa (gồm GK CTRR 5.00, TX CNTT trong CĐS, CK OOP 9.50) được bảo vệ; nhập CK bước 0.5 để kiểm soát mục tiêu.</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="applyPreset('safe361')">Kịch bản an toàn 3.61</button>
+            <button class="btn btn-success" onclick="applyPreset('target368')">Kịch bản 3.68 (CNTT 8.5, TCC2 9.5)</button>
+            <button class="btn" onclick="applyPreset('target329')">Kịch bản Giỏi 3.29</button>
+            <button class="btn" onclick="applyPreset('clear')">Xóa CK giả định</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã HP / Học phần</th>
+                <th>TC</th>
+                <th>Giữa kỳ</th>
+                <th>Thường xuyên (LT)</th>
+                <th>Thực hành</th>
+                <th>Cuối kỳ</th>
+                <th>Tổng kết</th>
+                <th>Hệ 4</th>
+                <th>Chữ</th>
+              </tr>
+            </thead>
+            <tbody id="currentTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Ghi chú chiến lược & Mục tiêu GPA ≥ 3.60</h2>
+        </div>
+        <div class="note-box" id="personalNoteBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Bảng điểm các học kỳ Năm 1 (Đã khóa)</h2>
+            <p class="card-desc">14 học phần • 29 tín chỉ tính GPA (đã loại 12 TC GDTC & GDQP).</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Học kỳ / Học phần</th>
+                <th>Mã HP</th>
+                <th>TC</th>
+                <th>Điểm hệ 10</th>
+                <th>Tính GPA</th>
+              </tr>
+            </thead>
+            <tbody id="pastTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB DRL -->
+    <section id="sectionDr" class="hidden">
+      <div class="kpi-grid" id="drKpiGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Thêm hoạt động Điểm rèn luyện mới</h2>
+            <p class="card-desc">Mọi thay đổi tự động lưu vào localStorage trên trình duyệt của bạn.</p>
+          </div>
+        </div>
+        <div class="form-inline">
+          <input id="drTitle" type="text" placeholder="Tên hoạt động / sự kiện..." />
+          <input id="drPoints" type="number" step="1" min="1" max="20" value="2" placeholder="Số điểm" />
+          <input id="drNote" type="text" placeholder="Ghi chú ngắn..." />
+          <button class="btn btn-primary" onclick="addDrEvent()">+ Thêm</button>
+        </div>
+        <div id="drList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Mô phỏng tiêu chí chưa đánh giá (+2đ / mục)</h2>
+            <p class="card-desc">Bật/tắt để ước tính điểm rèn luyện tổng kết HK1 (2026–2027).</p>
+          </div>
+        </div>
+        <div id="ungradedList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'iuh_tracker_25643551_v2';
+
+    const DEFAULT_STATE = {
+      pastCourses: [
+        {"id": "p1", "sem": "HK1 (2025 - 2026)", "code": "420300200901", "name": "Nhập môn Tin học", "tc": 2, "score10": 9.0, "countGpa": true, "unlocked": false},
+        {"id": "p2", "sem": "HK1 (2025 - 2026)", "code": "420300330713", "name": "Giáo dục thể chất 1", "tc": 2, "score10": 5.0, "countGpa": false, "unlocked": false},
+        {"id": "p3", "sem": "HK1 (2025 - 2026)", "code": "420300384809", "name": "Nhập môn Lập trình", "tc": 2, "score10": 8.7, "countGpa": true, "unlocked": false},
+        {"id": "p4", "sem": "HK1 (2025 - 2026)", "code": "420301416436", "name": "Triết học Mác - Lênin", "tc": 3, "score10": 8.0, "countGpa": true, "unlocked": false},
+        {"id": "p5", "sem": "HK1 (2025 - 2026)", "code": "420301660013", "name": "Giáo dục Quốc phòng và An Ninh", "tc": 8, "score10": 7.6, "countGpa": false, "unlocked": false},
+        {"id": "p6", "sem": "HK2 (2025 - 2026)", "code": "420300094101", "name": "Kỹ thuật lập trình", "tc": 3, "score10": 9.2, "countGpa": true, "unlocked": false},
+        {"id": "p7", "sem": "HK2 (2025 - 2026)", "code": "420300213701", "name": "Hệ thống Máy tính", "tc": 4, "score10": 6.8, "countGpa": true, "unlocked": false},
+        {"id": "p8", "sem": "HK2 (2025 - 2026)", "code": "420300319204", "name": "Kỹ năng làm việc nhóm", "tc": 2, "score10": 7.9, "countGpa": true, "unlocked": false},
+        {"id": "p9", "sem": "HK2 (2025 - 2026)", "code": "420300325901", "name": "Toán cao cấp 1", "tc": 2, "score10": 7.9, "countGpa": true, "unlocked": false},
+        {"id": "p10", "sem": "HK2 (2025 - 2026)", "code": "420300330664", "name": "Giáo dục thể chất 2", "tc": 2, "score10": 8.0, "countGpa": false, "unlocked": false},
+        {"id": "p11", "sem": "HK2 (2025 - 2026)", "code": "420300339511", "name": "Logic học", "tc": 3, "score10": 6.7, "countGpa": true, "unlocked": false},
+        {"id": "p12", "sem": "HK2 (2025 - 2026)", "code": "420301416506", "name": "Kinh tế chính trị Mác - Lênin", "tc": 2, "score10": 8.4, "countGpa": true, "unlocked": false},
+        {"id": "p13", "sem": "HK3 (2025 - 2026)", "code": "420301419304", "name": "Kỹ năng sử dụng bàn phím và thiết bị văn phòng", "tc": 3, "score10": 10.0, "countGpa": true, "unlocked": false},
+        {"id": "p14", "sem": "HK3 (2025 - 2026)", "code": "420301767802", "name": "Pháp luật đại cương", "tc": 3, "score10": 7.3, "countGpa": true, "unlocked": false}
+      ],
+      currentCourses: [
+        {"id": "c1", "code": "420300090102", "name": "Cấu trúc rời rạc", "tc": 3, "ltTc": 3, "thTc": 0, "gk": 5.0, "gkLocked": true, "tx": [10.0, 10.0, 10.0], "txLocked": true, "th": [], "thLocked": true, "ck": 9.0, "note": "Đã chốt GK 5.00 và TX 10 - 10 - 10 (TB 10.00). Cần CK >= 9.90 để đạt A (3.80), >= 8.90 để đạt B+ (3.50)."},
+        {"id": "c2", "code": "420300094204", "name": "Cấu trúc dữ liệu và giải thuật", "tc": 4, "ltTc": 3, "thTc": 1, "gk": 10.0, "gkLocked": true, "tx": [10.0, 10.0, 10.0], "txLocked": true, "th": [10.0, 5.5, 10.0], "thLocked": true, "ck": 8.5, "note": "Chỉ cần CK >= 8.20 là chắc chắn A+ (4.00)."},
+        {"id": "c3", "code": "420300114605", "name": "Hệ cơ sở dữ liệu", "tc": 4, "ltTc": 3, "thTc": 1, "gk": 7.5, "gkLocked": true, "tx": [8.0, 7.0, 7.0], "txLocked": true, "th": [9.5, 9.0, 10.0], "thLocked": true, "ck": 7.5, "note": "Xin thi bù do thi Olympic Tin học tại Đà Nẵng. CK >= 7.50 sẽ lên B+ (3.50)."},
+        {"id": "c4", "code": "420300328806", "name": "Toán cao cấp 2", "tc": 2, "ltTc": 2, "thTc": 0, "gk": 6.5, "gkLocked": true, "tx": [10.0, 9.5], "txLocked": true, "th": [], "thLocked": true, "ck": 9.0, "note": "Cần CK >= 9.10 để đạt A (3.80)."},
+        {"id": "c5", "code": "420300359105", "name": "Lập trình hướng đối tượng", "tc": 3, "ltTc": 2, "thTc": 1, "gk": 4.0, "gkLocked": true, "tx": [7.5, 9.0], "txLocked": true, "th": [8.0, 8.0, 10.0], "thLocked": true, "ck": 9.5, "ckLocked": true, "note": "Đã chốt CK 9.50! Tổng kết 8.00 -> đạt B+ (3.50)."},
+        {"id": "c6", "code": "420301529601", "name": "Công nghệ thông tin trong chuyển đổi số", "tc": 3, "ltTc": 3, "thTc": 0, "gk": 8.0, "gkLocked": true, "tx": [7.0, 10.0, 10.0], "txLocked": true, "th": [], "thLocked": true, "ck": 7.5, "note": "Đã chốt TX (LT): 7 - 10 - 10 (TB 9.00) và GK 8.0; cần CK >= 8.50 để đạt A (3.80)."}
+      ],
+      personalNote: "Đã chốt CTRR giữa kỳ 5.00 (cần CK >= 9.90 lấy A, >= 8.90 lấy B+), OOP cuối kỳ 9.50 (B+ / 3.50) và TX CNTT trong CĐS: 7 - 10 - 10 (ngưỡng CK lấy A là 8.50). Kịch bản an toàn hiện tại đạt 3.61 (68.50 / 68.40).",
+      targetTotalProgramTc: 135,
+      autoUngradedBonus: true,
+      ungradedCriteria: [
+        {"id": "u1", "code": "1.1", "title": "Chấp hành quy định pháp luật, văn bản chỉ đạo (tối đa 10đ)", "checked": true, "pts": 2},
+        {"id": "u2", "code": "1.2", "title": "Chấp hành nội quy, quy chế và quy định khác của Nhà trường (tối đa 15đ)", "checked": true, "pts": 2},
+        {"id": "u3", "code": "2.2", "title": "Trách nhiệm, tinh thần tham gia các kỳ thi, cuộc thi (tối đa 6đ)", "checked": true, "pts": 2},
+        {"id": "u4", "code": "2.3", "title": "Tinh thần vượt khó, phấn đấu vươn lên trong học tập (tối đa 6đ)", "checked": true, "pts": 2},
+        {"id": "u5", "code": "3.2", "title": "Tham gia hoạt động công ích, tình nguyện, công tác xã hội (tối đa 10đ)", "checked": true, "pts": 2},
+        {"id": "u6", "code": "4.1", "title": "Tuyên truyền chủ trương Đảng, chính sách pháp luật trong cộng đồng (tối đa 15đ)", "checked": true, "pts": 2},
+        {"id": "u7", "code": "4.2", "title": "Hoạt động xã hội được ghi nhận, biểu dương, khen thưởng (tối đa 8đ)", "checked": true, "pts": 2},
+        {"id": "u8", "code": "5.1", "title": "Công tác quản lý lớp, Đoàn - Hội hoặc đạt thành tích xuất sắc (tối đa 20đ)", "checked": true, "pts": 2},
+        {"id": "u9", "code": "5.2", "title": "Hỗ trợ và tham gia tích cực hoạt động chung của Lớp, Khoa, Trường (tối đa 20đ)", "checked": true, "pts": 2}
+      ],
+      drEvents: [
+        {"id": "dr_p1", "title": "Cổ vũ Chung kết Speak up for the Law Mùa 2 (Khoa Luật & KHCT)", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-10-01T18:00", "points": 2, "note": "Mục 2.1.1 trên cổng Đoàn TN (tỉ lệ đạt: 100%)"},
+        {"id": "dr_p2", "title": "Tuyên truyền Ma túy học đường và ý thức trách nhiệm SV trong thời đại số", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-10-05T14:00", "points": 2, "note": "Mục 3.1.1 trên cổng Đoàn TN (tỉ lệ đạt: 100%)"},
+        {"id": "dr_p3", "title": "Chương trình Phiên tòa giả định Tuyên truyền Pháp luật năm 2026", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-10-10T08:00", "points": 2, "note": "Phòng chống tệ nạn ma túy, mại dâm và mua bán người (Mục 3.1.1)"},
+        {"id": "dr_p4", "title": "Cổ vũ hội diễn văn nghệ FITS GOT TALENT 2026 (Khoa CNTT)", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-10-12T18:30", "points": 2, "note": "Mục 3.1.1 trên cổng Đoàn TN (tỉ lệ đạt: 100%)"},
+        {"id": "dr_q0", "title": "Trắc nghiệm trực tuyến: Lan tỏa pháp luật - Bảo vệ tương lai năm 2026", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-11-09T10:00", "points": 2, "note": "Mã đề 742441 • Điểm bài thi: 10.0/10 (20/20 câu) trên tracnghiem.tuoitreiuh.vn"},
+        {"id": "dr_q1", "title": "Trắc nghiệm IUHer - Tự hào truyền thống năm 2026 (Đợt 1)", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-10-15T10:51", "points": 2, "note": "Mã đề 657763 • Đúng 29/30 câu (9.7 điểm) trên tracnghiem.tuoitreiuh.vn"},
+        {"id": "dr_q2", "title": "Trắc nghiệm IUHer - Tự hào truyền thống năm 2026 (Đợt 2)", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-10-21T11:21", "points": 2, "note": "Mã đề 162541 • Đúng 28/30 câu (9.3 điểm) trên tracnghiem.tuoitreiuh.vn"},
+        {"id": "dr_q3", "title": "Trắc nghiệm IUHer - Tự hào truyền thống năm 2026 (Đợt 3)", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-10-28T09:48", "points": 2, "note": "Mã đề 679198 • Đúng 27/30 câu (9.0 điểm) trên tracnghiem.tuoitreiuh.vn"},
+        {"id": "dr_q4", "title": "Trắc nghiệm IUHer - Tự hào truyền thống năm 2026 (Đợt 4)", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-11-02T12:00", "points": 2, "note": "Mã đề 815611 • Đúng 30/30 câu (10.0 điểm) trên tracnghiem.tuoitreiuh.vn"},
+        {"id": "dr_v70", "title": "Cổ vũ Văn nghệ (Giảng viên, Sinh viên) Kỷ niệm 70 năm thành lập trường IUH", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-11-11T18:30", "points": 4, "note": "Hoạt động cấp Trường kỷ niệm 70 năm thành lập IUH (+4đ)"},
+        {"id": "dr_n1", "title": "Tuyên truyền về PCCC và CNCH; Công tác ANTT và nội quy Ký túc xá cho SV nội trú", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-11-15T19:00", "points": 2, "note": "Hoạt động dành cho sinh viên nội trú KTX (+2đ)"},
+        {"id": "dr_n2", "title": "Workshop Từ Zero đến Hero - Kỹ năng tự tin nói chuyện trước đám đông & làm chủ bản thân 2026", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-11-20T14:00", "points": 2, "note": "Kỹ năng mềm cấp Khoa/Trường (+2đ)"},
+        {"id": "dr_n3", "title": "Đoàn phí học kỳ 1, năm học 2026 - 2027", "semester": "HK1 (2026 - 2027)", "dateTime": "2026-11-25T10:00", "points": 2, "note": "Hoàn thành nghĩa vụ Đoàn phí đúng hạn (+2đ)"}
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function avg(arr) {
+      if (!arr || !arr.length) return 0;
+      return arr.reduce((a, b) => a + Number(b), 0) / arr.length;
+    }
+
+    function calcCourse10(c) {
+      const txAvg = avg(c.tx);
+      const gk = Number(c.gk || 0);
+      const ck = Number(c.ck || 0);
+      const ltScore = 0.2 * txAvg + 0.3 * gk + 0.5 * ck;
+      if (c.thTc > 0 && c.th && c.th.length) {
+        const thAvg = avg(c.th);
+        return Math.round(((ltScore * c.ltTc + thAvg * c.thTc) / c.tc) * 10) / 10;
+      }
+      return Math.round(ltScore * 10) / 10;
+    }
+
+    function toGpa4(s10) {
+      if (s10 >= 9.0) return { g: 4.0, ch: 'A+', cls: 'g-aplus' };
+      if (s10 >= 8.5) return { g: 3.8, ch: 'A', cls: 'g-a' };
+      if (s10 >= 8.0) return { g: 3.5, ch: 'B+', cls: 'g-bplus' };
+      if (s10 >= 7.0) return { g: 3.0, ch: 'B', cls: 'g-b' };
+      if (s10 >= 6.0) return { g: 2.5, ch: 'C+', cls: 'g-c' };
+      if (s10 >= 5.5) return { g: 2.0, ch: 'C', cls: 'g-c' };
+      if (s10 >= 5.0) return { g: 1.5, ch: 'D+', cls: 'g-c' };
+      if (s10 >= 4.0) return { g: 1.0, ch: 'D', cls: 'g-c' };
+      return { g: 0.0, ch: 'F', cls: 'g-c' };
+    }
+
+    function rankSem(gpa) {
+      if (gpa >= 3.6) return { text: 'XUẤT SẮC (Đạt mục tiêu)', cls: 'kpi-green' };
+      if (gpa >= 3.2) return { text: 'GIỎI', cls: 'kpi-blue' };
+      if (gpa >= 2.5) return { text: 'KHÁ', cls: 'kpi-orange' };
+      return { text: 'TRUNG BÌNH', cls: 'kpi-orange' };
+    }
+
+    function renderAll() {
+      // Current semester stats
+      let curTc = 0, curPts4 = 0, curPts10 = 0;
+      const curBody = document.getElementById('currentTbody');
+      curBody.innerHTML = '';
+
+      state.currentCourses.forEach((c, idx) => {
+        const s10 = calcCourse10(c);
+        const info = toGpa4(s10);
+        curTc += c.tc;
+        curPts4 += info.g * c.tc;
+        curPts10 += s10 * c.tc;
+
+        const gkHtml = c.gkLocked
+          ? `<span class="score-chip locked">${Number(c.gk).toFixed(2)}</span>`
+          : `<input class="score-input" type="number" step="0.5" min="0" max="10" value="${c.gk}" onchange="updateField(${idx},'gk',this.value)" />`;
+
+        const txHtml = (c.tx || []).map(v => `<span class="score-chip">${Number(v).toFixed(1)}</span>`).join('');
+        const thHtml = (c.th && c.th.length)
+          ? c.th.map(v => `<span class="score-chip th">${Number(v).toFixed(1)}</span>`).join('')
+          : '—';
+
+        const ckHtml = c.ckLocked
+          ? `<span class="score-chip locked" title="Đã khóa">${Number(c.ck).toFixed(2)}</span>`
+          : `<input class="score-input" type="number" step="0.5" min="0" max="10" value="${c.ck}" onchange="updateField(${idx},'ck',this.value)" />`;
+
+        curBody.innerHTML += `
+          <tr>
+            <td>
+              <div class="course-name">${c.name}</div>
+              <div class="course-meta">${c.code} • ${c.note || ''}</div>
+            </td>
+            <td><strong>${c.tc}</strong></td>
+            <td>${gkHtml}</td>
+            <td>${txHtml}</td>
+            <td>${thHtml}</td>
+            <td>${ckHtml}</td>
+            <td><strong>${s10.toFixed(2)}</strong></td>
+            <td><strong class="kpi-blue">${info.g.toFixed(2)}</strong></td>
+            <td><span class="grade-badge ${info.cls}">${info.ch}</span></td>
+          </tr>
+        `;
+      });
+
+      const curGpa4 = curPts4 / curTc;
+      const curGpa10 = curPts10 / curTc;
+      const semRank = rankSem(curGpa4);
+      const minTargetPts = curTc * 3.6;
+      const diffPts = curPts4 - minTargetPts;
+
+      // Past courses
+      let pastTc = 0, pastPts4 = 0, pastPts10 = 0;
+      const pastBody = document.getElementById('pastTbody');
+      pastBody.innerHTML = '';
+      state.pastCourses.forEach(p => {
+        if (p.countGpa) {
+          const info = toGpa4(p.score10);
+          pastTc += p.tc;
+          pastPts4 += info.g * p.tc;
+          pastPts10 += p.score10 * p.tc;
+        }
+        pastBody.innerHTML += `
+          <tr>
+            <td>
+              <div class="course-name">${p.name}</div>
+              <div class="course-meta">${p.sem}</div>
+            </td>
+            <td>${p.code}</td>
+            <td>${p.tc}</td>
+            <td><strong>${Number(p.score10).toFixed(1)}</strong></td>
+            <td>${p.countGpa ? '<span class="grade-badge g-aplus">Có</span>' : '<span class="score-chip">Loại trừ</span>'}</td>
+          </tr>
+        `;
+      });
+
+      const totalTc = pastTc + curTc;
+      const cumGpa4 = (pastPts4 + curPts4) / totalTc;
+      const cumGpa10 = (pastPts10 + curPts10) / totalTc;
+      const remTc = Math.max(0, (state.targetTotalProgramTc || 135) - totalTc);
+      const neededAvg = remTc > 0 ? ((state.targetTotalProgramTc * 3.6) - (pastPts4 + curPts4)) / remTc : 0;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">GPA Học kỳ hiện tại (HK1 26-27)</div>
+          <div class="kpi-value kpi-blue">${curGpa4.toFixed(2)} <span style="font-size:13px;font-weight:600;color:#6b7280;">(Hệ 10: ${curGpa10.toFixed(2)})</span></div>
+          <div class="kpi-sub ${semRank.cls}" style="font-weight:700;">Xếp loại: ${semRank.text}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mục tiêu Xuất sắc (Min 3.60)</div>
+          <div class="kpi-value kpi-orange">${curPts4.toFixed(2)} / ${minTargetPts.toFixed(2)}</div>
+          <div class="kpi-sub">${diffPts >= 0 ? `Dư +${diffPts.toFixed(2)} điểm tín chỉ` : `Thiếu ${Math.abs(diffPts).toFixed(2)} điểm tín chỉ`} so với sàn 3.60</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">GPA Tích lũy (Tính đến hiện tại)</div>
+          <div class="kpi-value kpi-green">${cumGpa4.toFixed(2)} <span style="font-size:13px;font-weight:600;color:#6b7280;">(Hệ 10: ${cumGpa10.toFixed(2)})</span></div>
+          <div class="kpi-sub">${totalTc} TC tích lũy (đã loại QP & GDTC)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mục tiêu 7 Học kỳ (Tốt nghiệp ≥ 3.60)</div>
+          <div class="kpi-value kpi-purple">${neededAvg.toFixed(2)} <span style="font-size:12.5px;font-weight:600;color:#6b7280;">GPA cần/kỳ</span></div>
+          <div class="kpi-sub">TB cần đạt trong ${remTc} TC còn lại</div>
+        </div>
+      `;
+
+      document.getElementById('personalNoteBox').textContent = state.personalNote || '';
+
+      // Render DRL
+      const baseDr = 45;
+      const eventPts = (state.drEvents || []).reduce((s, e) => s + Number(e.points || 0), 0);
+      const actualDr = baseDr + eventPts;
+      const bonusPts = (state.ungradedCriteria || []).filter(u => u.checked).reduce((s, u) => s + Number(u.pts || 0), 0);
+      const estDr = actualDr + bonusPts;
+
+      document.getElementById('drKpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">ĐRL Thực tế (HK1 26-27)</div>
+          <div class="kpi-value kpi-green">${actualDr} / 70</div>
+          <div class="kpi-sub">${actualDr >= 70 ? 'Đã vượt mục tiêu!' : 'Cần thêm ' + (70 - actualDr) + 'đ'} (45đ nền + ${eventPts}đ hoạt động)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ĐRL Dự kiến (có mục chưa chấm)</div>
+          <div class="kpi-value kpi-blue">${estDr}</div>
+          <div class="kpi-sub">Cộng +${bonusPts}đ từ các mục tự đánh giá</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">HK1 (2025–2026) — Đã khóa</div>
+          <div class="kpi-value kpi-green">90</div>
+          <div class="kpi-sub">Xếp loại: Xuất sắc</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">HK2 (2025–2026) — Đã khóa</div>
+          <div class="kpi-value kpi-orange">76</div>
+          <div class="kpi-sub">Xếp loại: Khá</div>
+        </div>
+      `;
+
+      const drList = document.getElementById('drList');
+      drList.innerHTML = (state.drEvents || []).map((e, i) => `
+        <div class="dr-row">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">${e.title}</div>
+            <div class="course-meta">${e.semester || 'HK1 (2026 - 2027)'} • ${e.note || ''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="dr-pts">+${e.points}đ</span>
+            <button class="btn" style="padding:4px 8px;color:#dc2626;" onclick="removeDr(${i})">×</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('ungradedList').innerHTML = (state.ungradedCriteria || []).map((u, i) => `
+        <label class="crit-item">
+          <input type="checkbox" ${u.checked ? 'checked' : ''} onchange="toggleUngraded(${i}, this.checked)" />
+          <span><strong>[${u.code}]</strong> ${u.title} (+${u.pts}đ)</span>
+        </label>
+      `).join('');
+    }
+
+    function updateField(idx, field, val) {
+      const num = Math.min(10, Math.max(0, Math.round(Number(val) * 2) / 2));
+      state.currentCourses[idx][field] = num;
+      saveState();
+      renderAll();
+    }
+
+    function applyPreset(name) {
+      const map = {
+        safe361: { c1: 9.0, c2: 8.5, c3: 7.5, c4: 9.0, c6: 7.5 },
+        target368: { c1: 9.0, c2: 8.5, c3: 7.5, c4: 9.5, c6: 8.5 },
+        target329: { c1: 7.0, c2: 8.5, c3: 5.5, c4: 7.0, c6: 5.5 },
+        clear: { c1: 0, c2: 0, c3: 0, c4: 0, c6: 0 }
+      };
+      const preset = map[name];
+      if (!preset) return;
+      state.currentCourses.forEach(c => {
+        if (!c.ckLocked && preset[c.id] !== undefined) c.ck = preset[c.id];
+      });
+      saveState();
+      renderAll();
+    }
+
+    function addDrEvent() {
+      const title = document.getElementById('drTitle').value.trim();
+      const pts = Number(document.getElementById('drPoints').value || 2);
+      const note = document.getElementById('drNote').value.trim();
+      if (!title) return;
+      state.drEvents.unshift({
+        id: 'dr_' + Date.now(),
+        title, semester: 'HK1 (2026 - 2027)', dateTime: new Date().toISOString().slice(0,16),
+        points: pts, note
+      });
+      document.getElementById('drTitle').value = '';
+      document.getElementById('drNote').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function removeDr(i) {
+      state.drEvents.splice(i, 1);
+      saveState();
+      renderAll();
+    }
+
+    function toggleUngraded(i, checked) {
+      state.ungradedCriteria[i].checked = checked;
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('sectionGpa').classList.toggle('hidden', tab !== 'gpa');
+      document.getElementById('sectionDr').classList.toggle('hidden', tab !== 'dr');
+      document.getElementById('tabGpa').classList.toggle('active', tab === 'gpa');
+      document.getElementById('tabDr').classList.toggle('active', tab === 'dr');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'IUH_Tracker_25643551-v2.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJson(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.currentCourses) {
+            state = parsed;
+            saveState();
+            renderAll();
+            alert('Đã khôi phục dữ liệu thành công!');
+          }
+        } catch (err) {
+          alert('File JSON không hợp lệ.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
